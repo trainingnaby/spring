@@ -108,3 +108,35 @@ Ces manipulations sont **temporaires** : la configuration finale (profils + auto
 3. En quoi ce découpage illustre-t-il le principe ouvert/fermé ?
 
 **Piège** : en dernier recours Spring compare le **nom du paramètre** au nom du bean. Un paramètre nommé comme un bean peut masquer un conflit.
+
+---
+
+# PARTIE B — Notions avancées
+
+## Exercice 3 — Profils et configuration externalisée
+
+**Objectif** : `@Profile`, `@ConfigurationProperties`, validation de la configuration.
+
+**Classes** : `DuplicataProperties`, `DuplicataService`, `LocalPdfUrlGenerator`, `RemotePdfUrlGenerator`.
+**Annotations** : `@Profile`, `@ConfigurationProperties`, `@Validated`, `@NotBlank`, `@Positive`.
+**Fichiers** : `application.properties`, `application-dev.properties`, `application-prod.properties` (propriétés `duplicata.pdf-base-url` et `duplicata.montant-max`).
+
+**Tâches**
+- **3.1** Première version (temporaire) : `@Component` + `@Profile("dev")` sur le local, `@Profile("prod")` sur le distant, `@Bean` de `PdfAutoConfiguration` en commentaire. Démarrer en `dev` puis en `prod`.
+- **3.2** `DuplicataProperties` : valider (URL non vide, montant maximal strictement positif).
+- **3.3** `DuplicataService` : injecter `DuplicataProperties` (par constructeur) et lever `DuplicataException` si `montant > montantMax`.
+- **3.4** Les deux générateurs utilisent `getPdfBaseUrl()`.
+- **3.5** Retirer les annotations temporaires de 3.1 et restaurer le `@Bean`.
+
+**Tests à faire**
+1. Démarrage en `dev`. 2. Démarrage en `prod`. 3. Modifier l'URL dans `application-dev.properties`. 4. Démarrer avec `--duplicata.montant-max=0` (échec attendu avec un message clair). 5. Remplacer l'URL par une variable d'environnement (voir « Démarrage »).
+
+**Postman** : *01* (montant trop élevé), *02*.
+**Résultat attendu** : limite de 100000 en `dev`, 50000 en `prod` ; `pdfUrl` selon le profil ; erreur de binding avec la configuration invalide.
+
+**Questions**
+1. Dans quel ordre Spring lit-il fichier, profil, variable d'environnement, argument ?
+2. Quel est l'intérêt d'une classe typée par rapport à `@Value` ?
+3. Que se passe-t-il au démarrage si la validation échoue ?
+
+**Piège** : sans `@Validated`, les contraintes sont ignorées sans aucun message.
