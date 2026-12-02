@@ -236,3 +236,34 @@ Interdits : auto-injection, `AopContext.currentProxy()`, AspectJ weaving, `Appli
 4. Pourquoi la délégation à un autre bean le résout-elle ?
 
 **Indice** : affichez `chronometreDemo.getClass()` et regardez le nom de la classe.
+
+## Exercice 8 — Auto-configuration conditionnelle *(obligatoire)*
+
+**Objectif** : auto-configuration, `@ConditionalOnMissingBean`, back-off, `@ConditionalOnProperty`, rapport de conditions.
+
+**Classes** : `PdfAutoConfiguration` (package `com.autoconfig`, hors du scan de `com.formation`), `LocalPdfUrlGenerator`, `RemotePdfUrlGenerator`, `DuplicataLogListener`, `PdfAutoConfigurationTest`.
+**Fichier** : `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`.
+**Annotations** : `@AutoConfiguration`, `@ConditionalOnMissingBean`, `@ConditionalOnProperty`, `@Profile`.
+
+État du starter : le générateur local est créé par l'auto-configuration **sans condition** ; le générateur distant est un bean `@Profile("prod")`.
+
+**Tâches**
+1. Démarrer en `dev` ; `GET /api/demo/generateur` → identifier le générateur.
+2. Démarrer en `prod` : observer le conflit (deux candidats).
+3. **8.1** Ajouter `@ConditionalOnMissingBean(PdfUrlGenerator.class)` dans `PdfAutoConfiguration`.
+4. Redémarrer en `prod` : le générateur distant est utilisé.
+5. Démarrer avec `--debug` et chercher `PdfAutoConfiguration` dans le rapport ; consulter aussi `/actuator/conditions` (après 9.1).
+6. **8.2** `DuplicataLogListener` : activer/désactiver avec `duplicata.notification.enabled`. Désactiver le listener : la création de duplicatas doit continuer.
+7. **8.3** `PdfAutoConfigurationTest` : deux tests avec `ApplicationContextRunner` (générateur par défaut créé ; générateur personnalisé qui évince le défaut). Configurer les propriétés nécessaires au contexte de test. Retirer les `@Disabled`.
+
+**Postman** : dossiers *07* et *08*.
+**Résultat attendu** : `dev` → `LocalPdfUrlGenerator` ; `prod` → `RemotePdfUrlGenerator` sans `@Primary` ni `@Qualifier` ; condition `PdfAutoConfiguration#pdfUrlGenerator` *matched* en `dev`, *not matched* en `prod`.
+
+**Questions**
+1. `@Configuration` vs `@AutoConfiguration` ?
+2. Pourquoi placer l'auto-configuration hors du component scanning ?
+3. Que signifie le mécanisme de back-off ?
+4. Différence entre `@ConditionalOnMissingBean`, `@ConditionalOnProperty` et `@Profile` ?
+5. Comment Spring Boot découvre-t-il les auto-configurations ?
+
+**Piège** : avec `@ConditionalOnProperty(havingValue = "true")` et sans `matchIfMissing`, une propriété absente désactive le bean.
