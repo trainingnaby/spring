@@ -1,0 +1,609 @@
+{
+  "info": {
+    "name": "TP01 - Spring Core avance",
+    "description": "Requetes du TP01. Demarrer l'application sur le port 8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Fonctionnalites de base",
+      "item": [
+        {
+          "name": "Lister les utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : 3 utilisateurs (AAA, BBB, CCC) apres l'exercice 1. Avant : liste vide.",
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Utilisateur valide",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : l'utilisateur alice (200).",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/AAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "AAA"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Utilisateur inconnu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu apres l'exercice 1 : 400 'User not found'. Avant : un utilisateur fictif est retourne.",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/ZZZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "ZZZ"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister les duplicatas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Profil dev : 3 duplicatas de DummyDuplicatas. Profil prod : liste vide.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer un duplicata valide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Attendu : 200 avec un duplicata contenant un pdfUrl. Console : messages du service.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": 2500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Creer avec numero fiscal inconnu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Attendu apres l'exercice 1 : 400 'User not found'. Aucun duplicata cree.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"ZZZ\",\n  \"montant\": 2500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Creer avec montant trop eleve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Attendu apres l'exercice 3 : 400 'Montant trop eleve' (limite 100000 en dev, 50000 en prod).",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": 200000,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Generation PDF et profils",
+      "item": [
+        {
+          "name": "Creer un duplicata (observer pdfUrl)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Observer le debut de pdfUrl : http://localhost:8080/documents/ en dev, https://documents.example.com/ en prod.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"BBB\",\n  \"montant\": 1500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Generateur actif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : LocalPdfUrlGenerator (dev) ou RemotePdfUrlGenerator (prod).",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/generateur",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "generateur"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Scopes",
+      "item": [
+        {
+          "name": "Comparer les scopes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Appeler deux fois. singleton1 = singleton2 ; prototypeInjecte1 = prototypeInjecte2 (meme valeur a chaque appel HTTP) ; objectProvider1 != objectProvider2 (change a chaque getObject()).",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/scopes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "scopes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Evenements Spring",
+      "item": [
+        {
+          "name": "Creer un duplicata (declenche l'evenement)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Console : [Service] puis [Listener log] et [Listener compteur] (apres les TODO 5.x), avec le nom des threads.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"CCC\",\n  \"montant\": 3000,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Creer avec numero fiscal inconnu (pas d'evenement)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Aucun evenement n'est publie : l'exception survient avant la publication.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"ZZZ\",\n  \"montant\": 3000,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - AOP",
+      "item": [
+        {
+          "name": "Creer un duplicata (methode chronometree)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Console : [Chronometre] createDuplicata : <duree> ms (apres les TODO 6.x).",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": 1000,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Self-invocation",
+      "item": [
+        {
+          "name": "Verifier le proxy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : true une fois l'aspect cree (exercice 6). Avant : false.",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/proxy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "proxy"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Appel direct",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Console : [Chronometre] calculer apparait (appel externe via le proxy).",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/direct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "direct"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Appel interne",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Console : AUCUNE ligne [Chronometre] : this.calculer() contourne le proxy.",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/interne",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "interne"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Appel corrige",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Console : [Chronometre] calculer apparait de nouveau apres le TODO 7.1 (delegation a un autre bean). Avant : texte 'TODO 7.1'.",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/corrige",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "corrige"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Auto-configuration",
+      "item": [
+        {
+          "name": "Generateur actif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "dev : LocalPdfUrlGenerator (auto-configuration). prod : RemotePdfUrlGenerator (back-off apres le TODO 8.1).",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/generateur",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "generateur"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer un duplicata (observer pdfUrl)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Le prefixe du pdfUrl doit correspondre au generateur actif.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": 1200,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Actuator",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : {\"status\":\"UP\"}.",
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : un objet JSON (vide par defaut).",
+            "url": {
+              "raw": "{{baseUrl}}/actuator/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "info"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Liste des metriques",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Contient duplicata.created apres l'exercice 9.",
+            "url": {
+              "raw": "{{baseUrl}}/actuator/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "metrics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Metrique duplicata.created",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Consulter avant, creer trois duplicatas valides, consulter apres : COUNT augmente de 3.",
+            "url": {
+              "raw": "{{baseUrl}}/actuator/metrics/duplicata.created",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "metrics",
+                "duplicata.created"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rapport des conditions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Chercher PdfAutoConfiguration#pdfUrlGenerator : matched en dev, notMatched en prod (apres TODO 8.1).",
+            "url": {
+              "raw": "{{baseUrl}}/actuator/conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "conditions"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

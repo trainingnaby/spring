@@ -1,0 +1,110 @@
+# TP 01 — Spring Framework et Spring Boot avancé
+
+Application de génération de duplicatas d'impôts (en mémoire, sans base de données, sans vrai PDF).
+
+## Objectifs
+
+Reprendre le socle du TP « Spring classique » puis aborder : résolution des dépendances, profils, configuration typée, cycle de vie et scopes, événements, AOP, proxies, auto-configuration et Actuator.
+
+| Exercices | Nature |
+|---|---|
+| 1 et 2 | **Rappels** et transition (les anciens stagiaires vont vite) |
+| 3 à 9 | **Cœur du TP** (notions avancées) |
+| 5.4 et 5.5 | **Approfondissement facultatif** (listener asynchrone) |
+
+## Prérequis
+
+- Java 21, Maven 3.9+, Postman, IntelliJ IDEA ou Eclipse.
+- Importer `starter/` comme projet Maven. Vous travaillez **uniquement dans `starter/`**.
+- Importer `requests.postman_collection.json` dans Postman (variable `baseUrl = http://localhost:8080`).
+- Les `TODO x.y` du code correspondent exactement aux étapes `x.y` de cet énoncé. Dans l'IDE, ouvrez la vue « TODO » pour les lister.
+
+## Démarrage
+
+Le profil par défaut est `dev` (`spring.profiles.default=dev`). Port : 8080.
+
+```bash
+cd starter
+mvn spring-boot:run
+```
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=prod
+```
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.arguments="--duplicata.montant-max=0"
+```
+
+```bash
+DUPLICATA_PDFBASEURL=http://exemple.test/docs/ mvn spring-boot:run
+```
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.arguments=--debug
+```
+
+Une fois le projet packagé (`mvn package`), les mêmes options existent avec `java -jar target/tp01-starter-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod`.
+
+## Point de départ (ce que contient le starter)
+
+- Modèle : `Addresse`, `AppUser`, `Duplicata`. Services : `UserService`, `DuplicataService`, `DummyDuplicatas` (profil `dev`).
+- Un seul contrôleur, `DemoControlleur` (`/api/...`). Les corps JSON de création sont des `Duplicata` (seuls `numeroFiscal`, `montant`, `annee` sont lus).
+- `UserException` et `DuplicataException` sont des exceptions non vérifiées ; elles produisent un HTTP 400 avec le message.
+- Des squelettes (`PdfUrlGenerator`, `PdfAutoConfiguration`, listeners, `@Chronometre`, `ChronometreDemo`…) sont fournis pour que le projet compile et démarre en `dev`.
+- Au départ : `/api/demo/proxy` retourne `false`, `/api/demo/corrige` retourne un texte `TODO 7.1`, et **le démarrage en `prod` échoue** (voir exercice 8).
+
+---
+
+# PARTIE A — Rappels
+
+## Exercice 1 — Reprise du projet et injection de dépendances *(rappel)*
+
+**Objectif** : revoir IoC et injection, comprendre le découplage, tester un service sans Spring.
+
+**Classes** : `DuplicataService`, `DummyDuplicatas`, `UserService`, `DuplicataServiceTest`, `UserServiceTest`.
+**Annotations** : `@Service`, `@Autowired`, (constructeur unique).
+
+**Tâches**
+- **1.1** Remplacer les `@Autowired` sur attributs par une injection par constructeur (attributs `final`).
+- **1.2** `UserService` : créer trois utilisateurs fictifs (numéros fiscaux `AAA`, `BBB`, `CCC`) dans une collection initialisée au démarrage ; `findByNumeroFiscal` cherche dans cette collection et lève `UserException` si le numéro est inconnu. Pas de repository.
+- **1.3** `DuplicataServiceTest` : test unitaire avec Mockito, **sans** `@SpringBootTest` (mock de `UserService`, service créé avec `new`).
+- **1.4** `UserServiceTest` : un numéro fiscal inconnu lève `UserException`.
+
+**Postman** : dossier *01*.
+**Résultat attendu** : `GET /api/users/AAA` → 200 ; `GET /api/users/ZZZ` → 400 `User not found` ; création avec `ZZZ` → 400 ; `mvn test` passe.
+
+**Questions**
+1. Qui instancie les services ?
+2. Pourquoi préférer l'injection par constructeur ?
+3. Pourquoi un service Spring peut-il être testé sans Spring ?
+4. Quelle différence entre injection de dépendances et inversion de dépendances ?
+
+**Piège** : avec un `@Mock` non configuré, Mockito retourne `null` ; pour provoquer une exception, utilisez `when(...).thenThrow(...)`.
+
+## Exercice 2 — Plusieurs implémentations d'une interface *(rappel / transition)*
+
+**Objectif** : résolution des dépendances, `@Primary`, `@Qualifier`, principe ouvert/fermé.
+
+**Classes** : `PdfUrlGenerator` (une méthode), `LocalPdfUrlGenerator`, `RemotePdfUrlGenerator`, `PdfAutoConfiguration`, `DuplicataService`.
+**Annotations** : `@Component`, `@Primary`, `@Qualifier`.
+
+Ces manipulations sont **temporaires** : la configuration finale (profils + auto-configuration) est celle des exercices 3 et 8.
+
+**Tâches**
+- **2.1** `DuplicataService` : injecter `PdfUrlGenerator` et l'utiliser à la place de l'URL construite « en dur ».
+- **2.2** Mettre temporairement en commentaire le `@Bean` de `PdfAutoConfiguration` (on y reviendra à l'exercice 8).
+- **2.3** Déclarer les deux implémentations comme beans (`@Component` sur `LocalPdfUrlGenerator`, et `@Component` déjà présent sur `RemotePdfUrlGenerator` dont vous commentez `@Profile("prod")`). Démarrer et **lire l'erreur** (deux candidats).
+- **2.4** Résoudre avec `@Primary` sur `LocalPdfUrlGenerator`. Vérifier `GET /api/demo/generateur`.
+- **2.5** Retirer `@Primary`, utiliser `@Qualifier` sur le paramètre de `DuplicataService`. Comparer ce que renvoient `/api/demo/generateur` et le `pdfUrl` d'un duplicata créé.
+- **2.6** Revenir à l'état de départ (retirer `@Component`, `@Primary`, `@Qualifier`, restaurer `@Profile("prod")` et `@Bean`).
+
+**Postman** : dossier *02*.
+**Résultat attendu** : une erreur `NoUniqueBeanDefinitionException` en 2.3 ; le générateur choisi change selon l'annotation.
+
+**Questions**
+1. Que liste le message d'erreur de 2.3 ?
+2. Quelle différence entre `@Primary` et `@Qualifier` ? Qui décide, dans chaque cas ?
+3. En quoi ce découpage illustre-t-il le principe ouvert/fermé ?
+
+**Piège** : en dernier recours Spring compare le **nom du paramètre** au nom du bean. Un paramètre nommé comme un bean peut masquer un conflit.
