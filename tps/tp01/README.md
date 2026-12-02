@@ -213,3 +213,26 @@ Ne pas afficher de données personnelles (numéro fiscal, adresse) dans les logs
 
 **Indice** : l'expression de pointcut `@annotation(...)` cible les méthodes portant une annotation.
 **Piège** : oublier `@Retention(RUNTIME)` → l'annotation est invisible à l'exécution, l'aspect ne se déclenche jamais, sans erreur.
+
+## Exercice 7 — Self-invocation et proxies Spring *(obligatoire)*
+
+**Objectif** : comprendre les proxies, pourquoi un appel interne contourne un aspect, et comment corriger. Prépare l'étude de `@Transactional`.
+
+**Classes** : `ChronometreDemo` (fournie), `GenerationDemo`, `DemoControlleur`.
+
+**Tâches**
+1. Observer les quatre endpoints **avant** correction : `proxy`, `direct`, `interne`, `corrige`.
+2. **7.1** `GenerationDemo` : injecter `ChronometreDemo` par constructeur et appeler sa méthode annotée.
+
+Interdits : auto-injection, `AopContext.currentProxy()`, AspectJ weaving, `ApplicationContext.getBean(...)`.
+
+**Postman** : dossier *06*.
+**Résultat attendu** : `/proxy` → `true` ; `/direct` → ligne `[Chronometre] calculer` ; `/interne` → **aucune** ligne ; `/corrige` → ligne `[Chronometre] calculer`.
+
+**Questions**
+1. Pourquoi l'appel interne contourne-t-il le proxy ?
+2. Pourquoi la présence d'une annotation ne garantit-elle pas l'interception ?
+3. Le problème existe-t-il avec `@Transactional` et `@Async` en mode proxy ?
+4. Pourquoi la délégation à un autre bean le résout-elle ?
+
+**Indice** : affichez `chronometreDemo.getClass()` et regardez le nom de la classe.
