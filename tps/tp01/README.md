@@ -140,3 +140,26 @@ Ces manipulations sont **temporaires** : la configuration finale (profils + auto
 3. Que se passe-t-il au démarrage si la validation échoue ?
 
 **Piège** : sans `@Validated`, les contraintes sont ignorées sans aucun message.
+
+## Exercice 4 — Cycle de vie et scopes des beans
+
+**Objectif** : cycle de vie, singleton/prototype, prototype dans un singleton, `ObjectProvider`.
+
+**Classes** : `DummyDuplicatas`, `GenerationContext`, `ScopesDemo`.
+**Annotations** : `@PostConstruct`, `@PreDestroy`, `@Profile("dev")`, `@Scope("prototype")`, `ObjectProvider`.
+
+**Tâches**
+- **4.1** `DummyDuplicatas` : afficher un message dans `@PostConstruct` et ajouter une méthode `@PreDestroy` qui affiche un message (observer l'arrêt avec Ctrl+C). En `prod`, la classe n'existe pas ; les utilisateurs restent disponibles car ils sont créés par `UserService`.
+- **4.2** `GenerationContext` : bean prototype (UUID généré à la création).
+- **4.3** `ScopesDemo` : injecter un `ObjectProvider<GenerationContext>` et ajouter deux acquisitions.
+
+**Postman** : dossier *03* (appeler deux fois).
+**Résultat attendu** : `singleton1 = singleton2` ; `prototypeInjecte1 = prototypeInjecte2` et inchangé d'un appel à l'autre ; `objectProvider1 ≠ objectProvider2`.
+
+**Questions**
+1. Combien de fois Spring crée-t-il un singleton ?
+2. Un singleton est-il automatiquement thread-safe ?
+3. Pourquoi le prototype injecté n'est-il pas renouvelé ?
+4. Que permet `ObjectProvider` ?
+
+**Piège** : `@PreDestroy` n'est jamais appelé sur un bean prototype.
