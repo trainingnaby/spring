@@ -191,3 +191,25 @@ Ne pas afficher de données personnelles (numéro fiscal, adresse) dans les logs
 
 **Piège** : les événements publiés pendant le démarrage (par exemple depuis `@PostConstruct` de `DummyDuplicatas`) ne sont pas reçus par les méthodes `@EventListener`, qui ne sont enregistrées qu'une fois les singletons créés. Un `@Async` sans `@EnableAsync` s'exécute simplement en synchrone.
 
+## Exercice 6 — Programmation orientée aspect
+
+**Objectif** : préoccupations transversales, annotation personnalisée, `@Aspect`, `@Around`.
+
+**Classes** : `Chronometre`, `ChronometreAspect`, `DuplicataService`.
+**Annotations** : `@Target`, `@Retention`, `@Aspect`, `@Around`, `ProceedingJoinPoint`.
+
+**Tâches**
+- **6.1** Compléter `@Chronometre` : utilisable sur les méthodes, conservée à l'exécution.
+- **6.2** `ChronometreAspect` : intercepter les méthodes annotées, mesurer avec `System.nanoTime()`, exécuter `proceed()`, afficher nom de méthode et durée en ms, retourner le résultat ; les exceptions se propagent (`try/finally`).
+- **6.3** Ajouter `@Chronometre` sur `DuplicataService.createDuplicata`.
+
+**Postman** : dossier *05* (et *01* avec un numéro inconnu : la durée est quand même affichée).
+**Résultat attendu** : une ligne `[Chronometre] createDuplicata : ... ms` à chaque création.
+
+**Questions**
+1. Qu'est-ce qu'un aspect ? Un pointcut ? Un advice ?
+2. Pourquoi `@Around` ?
+3. Quelle différence entre un appel direct et un appel intercepté ?
+
+**Indice** : l'expression de pointcut `@annotation(...)` cible les méthodes portant une annotation.
+**Piège** : oublier `@Retention(RUNTIME)` → l'annotation est invisible à l'exécution, l'aspect ne se déclenche jamais, sans erreur.
