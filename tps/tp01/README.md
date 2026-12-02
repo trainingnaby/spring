@@ -267,3 +267,27 @@ Interdits : auto-injection, `AopContext.currentProxy()`, AspectJ weaving, `Appli
 5. Comment Spring Boot découvre-t-il les auto-configurations ?
 
 **Piège** : avec `@ConditionalOnProperty(havingValue = "true")` et sans `matchIfMissing`, une propriété absente désactive le bean.
+
+## Exercice 9 — Spring Boot Actuator
+
+**Objectif** : endpoints de supervision, métriques applicatives.
+
+**Classes** : `DuplicataCompteurListener`, `application.properties`.
+**Annotations / API** : `MeterRegistry`, `Counter`.
+
+**Tâches**
+- **9.1** Exposer uniquement `health,info,metrics,conditions` via `management.endpoints.web.exposure.include`.
+- **9.2** Dans `DuplicataCompteurListener`, remplacer le compteur par un compteur Micrometer `duplicata.created` obtenu directement du `MeterRegistry`. Pas de deuxième compteur.
+
+Ces endpoints sont réservés à une démonstration locale : dans une vraie application ils doivent être protégés.
+
+**Test**
+1. `GET /actuator/metrics/duplicata.created` avant toute création. 2. Créer trois duplicatas valides. 3. Consulter à nouveau. 4. Vérifier +3. 5. `GET /actuator/health`. 6. `GET /actuator/conditions`.
+
+**Postman** : dossiers *04* et *08*.
+**Résultat attendu** : `COUNT` passe de 0 à 3 (les duplicatas de `DummyDuplicatas` ne sont pas comptés, voir le piège de l'exercice 5).
+
+**Questions**
+1. Pourquoi ne pas exposer tous les endpoints en production ?
+2. À quoi sert `/actuator/conditions` ?
+3. Pourquoi réutiliser le listener de l'exercice 5 plutôt que compter dans le service ?
