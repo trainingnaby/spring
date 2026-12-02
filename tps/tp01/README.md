@@ -163,3 +163,31 @@ Ces manipulations sont **temporaires** : la configuration finale (profils + auto
 4. Que permet `ObjectProvider` ?
 
 **Piège** : `@PreDestroy` n'est jamais appelé sur un bean prototype.
+
+## Exercice 5 — Événements Spring
+
+**Objectif** : `ApplicationEventPublisher`, `@EventListener`, synchrone vs asynchrone.
+
+**Classes** : `DuplicataCreatedEvent` (fourni, un `record`), `DuplicataService`, `DuplicataLogListener`, `DuplicataCompteurListener`, `DuplicataAsyncListener`, `Application`.
+**Annotations** : `@EventListener`, `@EnableAsync`, `@Async`.
+
+**Tâches**
+- **5.1** `DuplicataService` : injecter `ApplicationEventPublisher` et publier l'événement après la création réussie.
+- **5.2** Afficher le nom du thread dans le service.
+- **5.3** Rendre actifs les deux listeners avec `@EventListener` ; afficher le nom du thread.
+- Manipulations (sans TODO) : créer un duplicata et observer la console ; provoquer **temporairement** une exception dans un listener, observer la réponse HTTP, puis la retirer.
+- **5.4** *(facultatif)* `DuplicataAsyncListener` : ajouter `@Component` et `@EventListener`, créer un duplicata, mesurer la durée dans Postman (~1 s).
+- **5.5** *(facultatif)* `@EnableAsync` sur `Application` et `@Async` sur le listener ; comparer threads et durée.
+
+Ne pas afficher de données personnelles (numéro fiscal, adresse) dans les logs.
+
+**Postman** : dossier *04*.
+**Résultat attendu** : mêmes noms de thread pour service et listeners synchrones (`http-nio-...`) ; exception dans un listener synchrone → l'appel HTTP échoue (500) ; listener `@Async` → thread `task-1` et réponse rapide.
+
+**Questions**
+1. Pourquoi un listener synchrone peut-il faire échouer la requête ?
+2. Les événements Spring sont-ils une file de messages persistante ? Que se passe-t-il à l'arrêt de l'application ?
+3. Quelle différence entre `@Async` et un listener synchrone pour le client HTTP ?
+
+**Piège** : les événements publiés pendant le démarrage (par exemple depuis `@PostConstruct` de `DummyDuplicatas`) ne sont pas reçus par les méthodes `@EventListener`, qui ne sont enregistrées qu'une fois les singletons créés. Un `@Async` sans `@EnableAsync` s'exécute simplement en synchrone.
+
