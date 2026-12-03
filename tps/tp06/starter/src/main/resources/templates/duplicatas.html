@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<title>Duplicatas</title>
+</head>
+<body>
+	<h1>Duplicatas</h1>
+	<p>
+		Connecte : <span><!-- TODO 4.3 : afficher le nom de l'utilisateur avec sec:authentication="name" --></span>
+		<form th:action="@{/logout}" method="post" style="display: inline">
+			<button type="submit">Se deconnecter</button>
+		</form>
+	</p>
+
+	<table border="1" cellpadding="4">
+		<tr>
+			<th>Id</th>
+			<th>Numero fiscal</th>
+			<th>Annee</th>
+			<th>Montant</th>
+			<th>Modification</th>
+		</tr>
+		<tr th:each="d : ${duplicatas}">
+			<td th:text="${d.id}"></td>
+			<td th:text="${d.numeroFiscal}"></td>
+			<td th:text="${d.annee}"></td>
+			<td th:text="${d.montant}"></td>
+			<td>
+				<!-- TODO 4.4 : reserver ce formulaire aux administrateurs : sec:authorize="hasRole('ADMIN')" -->
+				<div>
+					<form th:action="@{/web/duplicatas/{id}/montant(id=${d.id})}" method="post">
+						<input type="number" name="montant" min="1" th:value="${d.montant}">
+						<button type="submit">Modifier</button>
+					</form>
+				</div>
+			</td>
+		</tr>
+	</table>
+</body>
+</html>
