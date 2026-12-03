@@ -80,3 +80,23 @@ Une petite chaîne `@Order(0)` (profil `dev`) protège la console H2 : réservé
 
 **Question** : pourquoi le navigateur ne demande-t-il pas de ressaisir le mot de passe à chaque consultation après la connexion par formulaire ?
 
+## Exercice 4 — Sécurité des méthodes et des vues
+
+### Partie A — `@PreAuthorize`
+
+- **TODO 4.1** Ajouter `@EnableMethodSecurity` sur `SecurityConfig`.
+- **TODO 4.2** Ajouter `@PreAuthorize("hasRole('ADMIN')")` sur `DuplicataService.modifierMontant`.
+- Pour voir son effet, autoriser **temporairement** USER sur la règle `PATCH` (TODO 1.1) : alice obtient 200 avant le TODO 4.2, 403 après. Remettre ensuite la règle ADMIN : la correction garde les deux niveaux de protection.
+
+### Partie B — Vues Thymeleaf (`templates/duplicatas.html`)
+
+- **TODO 4.3** Afficher le nom de l'utilisateur connecté (`sec:authentication="name"`).
+- **TODO 4.4** Réserver le formulaire de modification aux administrateurs (`sec:authorize="hasRole('ADMIN')"`).
+- Navigateur : alice voit la liste sans formulaire ; emma voit aussi le formulaire. Masquer un formulaire n'est pas une protection : le contrôle réel est fait côté serveur (routes et méthodes).
+
+**Question** : pourquoi sécuriser une méthode métier alors que le contrôleur et la vue sont déjà protégés ?
+
+
+## Vérification
+
+Les requêtes Postman retournent les codes indiqués ; le parcours navigateur correspond aux résultats attendus. Comparer avec `correction/` une fois les exercices terminés.
