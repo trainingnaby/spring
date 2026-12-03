@@ -1,0 +1,435 @@
+{
+  "info": {
+    "name": "TP06 - Spring Security",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : baseUrl, duplicataId (mise a jour par « Consultation avec alice »). Authentification Basic native de Postman. Comptes : alice/alice123 (USER), bob/bob123, emma/emma123 (ADMIN). Form login, vues et CSRF : dans le navigateur."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "duplicataId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - HTTP Basic",
+      "item": [
+        {
+          "name": "Consultation sans authentification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 1 (apres le TODO 1.2). Attendu : 401."
+          }
+        },
+        {
+          "name": "Consultation avec alice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "alice123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, 30 duplicatas. Memorise l'id du premier duplicata dans duplicataId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"duplicataId\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mauvais mot de passe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "incorrect",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 401 (alice avec un mauvais mot de passe)."
+          }
+        },
+        {
+          "name": "Modification avec alice",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "alice123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}/montant?montant=1500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1500"
+                }
+              ]
+            },
+            "description": "Exercice 1 (TODO 1.1). Prerequis : requete « Consultation avec alice » executee. Attendu : 403 (authentifiee mais pas ADMIN)."
+          }
+        },
+        {
+          "name": "Modification avec emma",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "emma",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "emma123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}/montant?montant=1500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1500"
+                }
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200 avec le duplicata au montant 1500. Modifie les donnees."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Utilisateurs H2",
+      "item": [
+        {
+          "name": "Consultation avec bob",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "bob",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "bob123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 2 (apres le TODO 2.3). Attendu : 200 ; avant l'exercice 2 : 401 (bob n'existe pas en memoire)."
+          }
+        },
+        {
+          "name": "Utilisateur inexistant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "zorro",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "zorro123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 2. Attendu : 401."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Autorisations et methodes",
+      "item": [
+        {
+          "name": "Utilisateurs avec alice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "alice123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Exercice 1 (TODO 1.1). Attendu : 403 (reserve a ADMIN)."
+          }
+        },
+        {
+          "name": "Utilisateurs avec emma",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "emma",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "emma123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, 5 utilisateurs, sans mot de passe."
+          }
+        },
+        {
+          "name": "Creation d'un duplicata avec alice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "alice123",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 100,\n  \"annee\": 2030\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 201 (USER autorise). Ajoute un duplicata."
+          }
+        },
+        {
+          "name": "Modification avec alice (securite de methode)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "alice123",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}/montant?montant=1500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1500"
+                }
+              ]
+            },
+            "description": "Exercice 4. Apres avoir autorise temporairement USER sur cette route : 200 sans @PreAuthorize, 403 avec (TODO 4.2). Avec la regle d'origine : 403."
+          }
+        }
+      ]
+    }
+  ]
+}
