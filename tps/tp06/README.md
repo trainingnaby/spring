@@ -96,6 +96,19 @@ Une petite chaîne `@Order(0)` (profil `dev`) protège la console H2 : réservé
 
 **Question** : pourquoi sécuriser une méthode métier alors que le contrôleur et la vue sont déjà protégés ?
 
+## Exercice 5 — Protection CSRF
+
+Réutiliser le formulaire de modification d'emma, sans rien modifier.
+
+1. Connecté en emma, inspecter le HTML du formulaire : champ caché `_csrf` ajouté par `th:action`.
+2. Soumettre normalement : modification réussie et retour sur la liste.
+3. Dans les outils de développement, supprimer le champ `_csrf` puis soumettre : **403**. Recharger la page pour retrouver un formulaire valide.
+
+Ne pas désactiver CSRF. La déconnexion est aussi un `POST` avec token.
+
+**Question** : pourquoi un utilisateur correctement authentifié peut-il recevoir une réponse 403 lorsqu'il soumet un formulaire ?
+
+---
 
 ## Vérification
 
