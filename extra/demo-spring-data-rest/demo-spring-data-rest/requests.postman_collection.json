@@ -1,0 +1,239 @@
+{
+  "info": {
+    "name": "Démo Spring Data REST - Duplicatas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "createdUrl",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Découverte HAL",
+      "item": [
+        {
+          "name": "Racine",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api"
+          }
+        },
+        {
+          "name": "Collection",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas"
+          }
+        },
+        {
+          "name": "Duplicata 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas/1"
+          }
+        },
+        {
+          "name": "Pagination et tri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas?page=0&size=2&sort=montant,desc"
+          }
+        },
+        {
+          "name": "Projection",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas/1?projection=resume"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Recherches",
+      "item": [
+        {
+          "name": "Découvrir les recherches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas/search"
+          }
+        },
+        {
+          "name": "Numéro fiscal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas/search/parNumeroFiscal?numeroFiscal=1000000000003"
+          }
+        },
+        {
+          "name": "Montant supérieur à 4500",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas/search/montantSuperieur?min=4500"
+          }
+        },
+        {
+          "name": "JPQL par année",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas/search/parAnnee?annee=2024"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - CRUD automatique (dans cet ordre)",
+      "item": [
+        {
+          "name": "Créer (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/duplicatas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000005\",\n  \"montant\": 3000,\n  \"annee\": 2024\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "const location = pm.response.headers.get(\"Location\");",
+                  "if (location) pm.collectionVariables.set(\"createdUrl\", location);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lire la ressource créée",
+          "request": {
+            "method": "GET",
+            "url": "{{createdUrl}}"
+          }
+        },
+        {
+          "name": "PATCH montant",
+          "request": {
+            "method": "PATCH",
+            "url": "{{createdUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"montant\": 7000}"
+            }
+          }
+        },
+        {
+          "name": "PUT remplacement",
+          "request": {
+            "method": "PUT",
+            "url": "{{createdUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numeroFiscal\":\"1000000000005\",\"montant\":5000,\"annee\":2023}"
+            }
+          }
+        },
+        {
+          "name": "DELETE",
+          "request": {
+            "method": "DELETE",
+            "url": "{{createdUrl}}"
+          }
+        },
+        {
+          "name": "Vérifier 404",
+          "request": {
+            "method": "GET",
+            "url": "{{createdUrl}}"
+          }
+        }
+      ]
+    }
+  ]
+}
