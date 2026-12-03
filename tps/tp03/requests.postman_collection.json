@@ -1,0 +1,497 @@
+{
+  "info": {
+    "name": "TP03 - Spring Data JPA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : baseUrl, duplicataId. Les resultats attendus sont ceux de la correction."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "duplicataId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - CRUD et persistance",
+      "item": [
+        {
+          "name": "Liste des duplicatas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, 30 duplicatas. Memorise automatiquement l'id du premier dans la variable duplicataId (les identifiants ne commencent pas forcément à 1). Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"duplicataId\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter un duplicata",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200 avec le duplicata. Si besoin, copier un id de la liste dans la variable duplicataId."
+          }
+        },
+        {
+          "name": "Nombre total de duplicatas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "count"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, 30 (31 apres une creation). Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "Creer un duplicata",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 201 avec en-tete Location. Le total passe a 31 : a faire apres les requetes chiffrees."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Requetes derivees",
+      "item": [
+        {
+          "name": "findByNumeroFiscal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/recherche/numero-fiscal?numeroFiscal=1000000000003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "recherche",
+                "numero-fiscal"
+              ],
+              "query": [
+                {
+                  "key": "numeroFiscal",
+                  "value": "1000000000003"
+                }
+              ]
+            },
+            "description": "Exercice 2 (TODO 2.1 et 2.2). Attendu : 200, 6 duplicatas. Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "countByMontantGreaterThan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/count?min=4500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "count"
+              ],
+              "query": [
+                {
+                  "key": "min",
+                  "value": "4500"
+                }
+              ]
+            },
+            "description": "Exercice 2. Attendu : 200, 16. Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "findByAnneeAndMontantGreaterThan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/recherche/annee-montant?annee=2024&min=4500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "recherche",
+                "annee-montant"
+              ],
+              "query": [
+                {
+                  "key": "annee",
+                  "value": "2024"
+                },
+                {
+                  "key": "min",
+                  "value": "4500"
+                }
+              ]
+            },
+            "description": "Exercice 2. Attendu : 200, 3 duplicatas. Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Requetes personnalisees",
+      "item": [
+        {
+          "name": "JPQL : montant superieur a 14000",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/jpql?min=14000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "jpql"
+              ],
+              "query": [
+                {
+                  "key": "min",
+                  "value": "14000"
+                }
+              ]
+            },
+            "description": "Exercice 3 (TODO 3.1 et 3.2). Attendu : 200, 2 duplicatas. Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "SQL natif : montant superieur a 14000",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/native?min=14000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "native"
+              ],
+              "query": [
+                {
+                  "key": "min",
+                  "value": "14000"
+                }
+              ]
+            },
+            "description": "Exercice 3 (fournie). Attendu : 200, meme resultat que le JPQL (2). Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "Modifier le montant (demonstration formateur)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}/montant?montant=1234",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1234"
+                }
+              ]
+            },
+            "description": "Exercice 3 (fournie, @Modifying). Attendu : 200, duplicata avec le montant 1234. MODIFIE les donnees : fausse ensuite les resultats chiffres."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Pagination et projection",
+      "item": [
+        {
+          "name": "Page 0 triee par montant decroissant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/paging?page=0&size=5&sort=montant,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "paging"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "montant,desc"
+                }
+              ]
+            },
+            "description": "Exercice 4 A (TODO 4.1). Attendu : 200, 5 elements (15000, 14100, 13200, 12500, 11000), page.totalElements = 30, page.totalPages = 6. Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "Page 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/paging?page=1&size=5&sort=montant,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "paging"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "montant,desc"
+                }
+              ]
+            },
+            "description": "Exercice 4 A. Attendu : 200, 5 elements suivants, meme total. Resultats chiffres : donnees initiales, avant toute creation ou modification."
+          }
+        },
+        {
+          "name": "Projection des utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/projections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "projections"
+              ]
+            },
+            "description": "Exercice 4 B (TODO 4.2 a 4.4). Attendu : 200, 5 utilisateurs avec uniquement numeroFiscal et username."
+          }
+        },
+        {
+          "name": "Utilisateurs (consultation normale)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Comparaison. Attendu : 200, 5 utilisateurs avec davantage de champs (authorities, enabled, addresse) ; aucun mot de passe."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Transactions",
+      "item": [
+        {
+          "name": "Creation avec audit et erreur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 100,\n  \"annee\": 2030\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/transactions/creation?erreur=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "transactions",
+                "creation"
+              ],
+              "query": [
+                {
+                  "key": "erreur",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Exercice 5 (profil dev). Attendu : 500. Sans @Transactional : +1 duplicata et +1 audit ; avec (TODO 5.1) : aucun ajout."
+          }
+        },
+        {
+          "name": "Creation avec audit sans erreur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 100,\n  \"annee\": 2030\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/transactions/creation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "transactions",
+                "creation"
+              ]
+            },
+            "description": "Exercice 5. Attendu : 200 ; +1 duplicata et +1 audit."
+          }
+        },
+        {
+          "name": "Compteurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/compteurs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "compteurs"
+              ]
+            },
+            "description": "Exercice 5. Attendu : 200, {duplicatas, audits}. Relever les valeurs avant et apres chaque creation (initial : 30 duplicatas, 0 audit)."
+          }
+        }
+      ]
+    }
+  ]
+}
