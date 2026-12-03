@@ -55,3 +55,28 @@ Une petite chaîne `@Order(0)` (profil `dev`) protège la console H2 : réservé
 
 **Question** : quelle différence entre une réponse HTTP 401 et une réponse HTTP 403 ?
 
+## Exercice 2 — Utilisateurs H2
+
+**Classes** : `AppUserRepository`, `DatabaseUserDetailsService`, `SecurityConfig`.
+
+- **TODO 2.1** Ajouter `Optional<AppUser> findByUsername(String)` au repository ; dans `loadUserByUsername`, chercher l'utilisateur ou lever `UsernameNotFoundException`.
+- **TODO 2.2** Construire le `UserDetails` avec `User.withUsername(...)` : mot de passe tel que stocké, autorités issues de `authorities`, `disabled` si `enabled` vaut 0.
+- **TODO 2.3** Dans `SecurityConfig`, remplacer le bean en mémoire par un bean retournant `new DatabaseUserDetailsService(...)`. Il ne doit rester qu'un seul `UserDetailsService`.
+- Relancer les requêtes de l'exercice 1, puis dossier *02*. Facultatif : voir les hachages BCrypt dans la console H2 (`/h2-console`, JDBC URL `jdbc:h2:mem:dbduplicata`, `sa` / `sa`, connexion HTTP en emma).
+
+**Résultats attendus** : bob 200 (401 avant) ; utilisateur inexistant 401 ; mauvais mot de passe 401 ; les résultats de l'exercice 1 sont inchangés.
+
+**Question** : quel est le rôle respectif de `UserDetailsService` et de `PasswordEncoder` ?
+
+## Exercice 3 — Authentification par formulaire
+
+**Classe** : `SecurityConfig` (chaîne web). Pages et contrôleur fournis (`/web/duplicatas`, page de connexion générée par Spring Security).
+
+- **TODO 3.1** Règles : `/login`, `/error`, `/web/access-denied` et les ressources statiques sans authentification ; `GET /web/duplicatas` pour tout utilisateur authentifié ; `POST /web/**` réservé à ADMIN ; le reste refusé.
+- **TODO 3.2** Activer `formLogin` (`defaultSuccessUrl("/web/duplicatas", true)`, `permitAll()`) et la déconnexion par défaut (`logout(Customizer.withDefaults())` : `POST /logout`, puis retour sur `/login?logout`). Ne pas désactiver CSRF, ne pas utiliser `STATELESS`.
+- Navigateur : ouvrir `/web/duplicatas` (redirection vers `/login`), se connecter avec alice, consulter, se déconnecter, se connecter avec emma. Observer le cookie `JSESSIONID`. Vérifier que l'API répond toujours en Basic.
+
+**Résultat attendu** : redirection vers `/login` sans session ; après connexion, la liste des duplicatas ; l'API ne crée aucun cookie de session.
+
+**Question** : pourquoi le navigateur ne demande-t-il pas de ressaisir le mot de passe à chaque consultation après la connexion par formulaire ?
+
