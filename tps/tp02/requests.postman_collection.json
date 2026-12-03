@@ -1,0 +1,449 @@
+{
+  "info": {
+    "name": "TP02 - Socle REST",
+    "description": "Requetes du TP02. Demarrer l'application sur le port 8080. Les codes indiques sont ceux de la correction.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Consultation",
+      "item": [
+        {
+          "name": "Lister les duplicatas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Code attendu : 200. Profil dev : 3 duplicatas de demonstration. Copier un champ id dans la variable de collection duplicataId.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consulter un duplicata existant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Code attendu : 200 (apres avoir renseigne la variable duplicataId avec un id de la liste).",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consulter un duplicata inexistant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Code attendu : 404 (ProblemDetail 'Duplicata introuvable').",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/inconnu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "inconnu"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Creation",
+      "item": [
+        {
+          "name": "Creer un utilisateur valide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 201. La reponse ne contient pas de mot de passe.",
+            "url": {
+              "raw": "{{baseUrl}}/api/user/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"DDD\",\n  \"username\": \"david\",\n  \"password\": \"secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter l'utilisateur cree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Code attendu : 200 (apres la creation de DDD). Aucun mot de passe dans la reponse.",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/DDD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "DDD"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer un duplicata valide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 201 avec un en-tete Location (onglet Headers de la reponse). Copier l'id dans duplicataId. Console : messages du TP01.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"DDD\",\n  \"montant\": 2500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter le duplicata cree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Code attendu : 200. Utiliser l'id retourne ou l'URL de l'en-tete Location.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Validation",
+      "item": [
+        {
+          "name": "Numero fiscal vide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 400, champ numeroFiscal signale. Aucun duplicata cree.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"\",\n  \"montant\": 2500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Montant negatif",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 400, champ montant signale. Aucun duplicata cree.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": -10,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Annee absente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 400, champ annee signale. Aucun duplicata cree.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": 2500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Utilisateur avec des donnees invalides",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 400, champs numeroFiscal, username et password signales.",
+            "url": {
+              "raw": "{{baseUrl}}/api/user/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"\",\n  \"username\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Exceptions",
+      "item": [
+        {
+          "name": "Numero fiscal inconnu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 404 (ProblemDetail 'Utilisateur introuvable').",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"ZZZ\",\n  \"montant\": 2500,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Montant depassant la limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 400 (ProblemDetail 'Montant trop eleve'). Limite : 100000 en dev, 50000 en prod.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"AAA\",\n  \"montant\": 200000,\n  \"annee\": 2023\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Identifiant de duplicata inexistant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Code attendu : 404 (ProblemDetail 'Duplicata introuvable').",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corps JSON invalide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Code attendu : 400 (ProblemDetail 'Corps de requete invalide').",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numeroFiscal\": \"AAA\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "duplicataId",
+      "value": "COLLER-UN-ID-ICI"
+    }
+  ]
+}
