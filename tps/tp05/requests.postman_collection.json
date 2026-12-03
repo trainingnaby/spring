@@ -1,0 +1,334 @@
+{
+  "info": {
+    "name": "TP05 - Spring Data REST et HATEOAS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : baseUrl, duplicataId (mise a jour par la requete Liste des duplicatas). Les resultats attendus sont ceux de la correction."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "duplicataId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Spring Data REST",
+      "item": [
+        {
+          "name": "Racine Spring Data REST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200 (application/hal+json) avec le lien duplicatas. Avant le TODO 1.1 : seulement le lien profile."
+          }
+        },
+        {
+          "name": "Liste des duplicatas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, _embedded.duplicatas (5 elements par defaut), _links et page (totalElements 30, totalPages 6). Memorise l'id du premier duplicata dans duplicataId. Chiffres : donnees initiales."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"duplicataId\", pm.response.json()._embedded.duplicatas[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter un duplicata",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, duplicata avec _links.self."
+          }
+        },
+        {
+          "name": "Pagination et tri",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas?page=0&size=5&sort=montant,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "montant,desc"
+                }
+              ]
+            },
+            "description": "Exercice 1. Attendu : 200, 5 elements tries par montant decroissant (15000, 14100, 13200, 12500, 11000), 6 pages. Chiffres : donnees initiales."
+          }
+        },
+        {
+          "name": "Ecriture automatique desactivee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 100,\n  \"annee\": 2024\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas"
+              ]
+            },
+            "description": "Exercice 1. Attendu : 405 (Method Not Allowed) : les creations passent par POST /api/duplicata/dto."
+          }
+        },
+        {
+          "name": "Utilisateurs non exposes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "users"
+              ]
+            },
+            "description": "Attendu : 404 : seul le repository annote est expose (aucun utilisateur, mot de passe ou role)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Recherches et exposition",
+      "item": [
+        {
+          "name": "Liste des recherches exposees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas",
+                "search"
+              ]
+            },
+            "description": "Exercice 2. Attendu : 200, liens des methodes de recherche. parNumeroFiscal apparait apres le TODO 2.1 ; rechercherNative disparait apres le TODO 2.2."
+          }
+        },
+        {
+          "name": "Recherche par numero fiscal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas/search/parNumeroFiscal?numeroFiscal=1000000000003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas",
+                "search",
+                "parNumeroFiscal"
+              ],
+              "query": [
+                {
+                  "key": "numeroFiscal",
+                  "value": "1000000000003"
+                }
+              ]
+            },
+            "description": "Exercice 2 (TODO 2.1). Attendu : 200, 6 duplicatas. Chiffres : donnees initiales."
+          }
+        },
+        {
+          "name": "Methode non exposee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas/search/rechercherNative?montant=14000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas",
+                "search",
+                "rechercherNative"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "14000"
+                }
+              ]
+            },
+            "description": "Exercice 2 (TODO 2.2). Attendu : 404 apres le TODO ; 200 (2 duplicatas) avant."
+          }
+        },
+        {
+          "name": "Projection resume (demonstration)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/data/duplicatas?projection=resume",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "data",
+                "duplicatas"
+              ],
+              "query": [
+                {
+                  "key": "projection",
+                  "value": "resume"
+                }
+              ]
+            },
+            "description": "Demonstration formateur (fournie). Attendu : 200, chaque duplicata ne contient que numeroFiscal et montant."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Spring HATEOAS",
+      "item": [
+        {
+          "name": "Consultation REST classique",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "Exercice 3. Attendu : 200, JSON sans _links."
+          }
+        },
+        {
+          "name": "Consultation HATEOAS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hateoas/duplicatas/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hateoas",
+                "duplicatas",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "Exercice 3 (TODO 3.1 a 3.3). Attendu : 200 (application/hal+json), memes donnees plus _links.self et _links.duplicatas. Suivre les deux liens. Avant les TODO : corps vide."
+          }
+        },
+        {
+          "name": "Collection HATEOAS (demonstration)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hateoas/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hateoas",
+                "duplicatas"
+              ]
+            },
+            "description": "Demonstration formateur (fournie). Attendu : 200, 30 duplicatas dans _embedded, chacun avec un lien self, et un lien self pour la collection. Chiffres : donnees initiales."
+          }
+        }
+      ]
+    }
+  ]
+}
