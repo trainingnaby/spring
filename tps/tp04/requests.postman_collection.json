@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "TP04 - Spring Data Elasticsearch",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : baseUrl, elasticUrl, duplicataId. Resultats attendus : index initialement vide, deux duplicatas crees dans l'ordre des requetes. Les codes sont ceux de la correction."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "elasticUrl",
+      "value": "http://localhost:9200"
+    },
+    {
+      "key": "duplicataId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Connexion et mapping",
+      "item": [
+        {
+          "name": "Elasticsearch est joignable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{elasticUrl}}",
+              "host": [
+                "{{elasticUrl}}"
+              ],
+              "path": []
+            },
+            "description": "Prerequis : docker compose up -d --wait. Attendu : 200, JSON avec la version 8.18.8."
+          }
+        },
+        {
+          "name": "Mapping de l'index duplicatas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{elasticUrl}}/duplicatas/_mapping",
+              "host": [
+                "{{elasticUrl}}"
+              ],
+              "path": [
+                "duplicatas",
+                "_mapping"
+              ]
+            },
+            "description": "Exercice 1 (apres les TODO 1.1 a 1.4, application demarree). Attendu : 200 ; numeroFiscal et pdfUrl en keyword, montant et annee en integer. 404 tant que le document n'est pas mappe."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Indexation et consultation",
+      "item": [
+        {
+          "name": "Creer le duplicata 1 (montant 2500)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 2500,\n  \"annee\": 2025\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "description": "Exercice 2. Attendu : 201. Memorise l'id genere dans duplicataId. Sur un index vide, c'est le premier document."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"duplicataId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Creer le duplicata 2 (montant 6000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000001\",\n  \"montant\": 6000,\n  \"annee\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/dto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "dto"
+              ]
+            },
+            "description": "Exercice 2. Attendu : 201. Meme numero fiscal, montant different."
+          }
+        },
+        {
+          "name": "Rafraichir l'index",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{elasticUrl}}/duplicatas/_refresh",
+              "host": [
+                "{{elasticUrl}}"
+              ],
+              "path": [
+                "duplicatas",
+                "_refresh"
+              ]
+            },
+            "description": "Recherche proche du temps reel : un document recent n'est visible dans les recherches qu'apres un rafraichissement (automatique toutes les secondes). Attendu : 200."
+          }
+        },
+        {
+          "name": "Consulter le duplicata dans H2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "Exercice 2. Attendu : 200, duplicata 1 (montant 2500)."
+          }
+        },
+        {
+          "name": "Consulter le document via Spring Boot",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/document/{{duplicataId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "document",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "Exercice 2 (TODO 1.5 et 2.1). Attendu : 200, document avec le meme id et les memes valeurs que dans H2."
+          }
+        },
+        {
+          "name": "Consulter le document via Elasticsearch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{elasticUrl}}/duplicatas/_doc/{{duplicataId}}",
+              "host": [
+                "{{elasticUrl}}"
+              ],
+              "path": [
+                "duplicatas",
+                "_doc",
+                "{{duplicataId}}"
+              ]
+            },
+            "description": "API native Elasticsearch. Attendu : 200, found = true, _source = le document."
+          }
+        },
+        {
+          "name": "Lister les documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "documents"
+              ]
+            },
+            "description": "Exercice 2. Attendu : 200, 2 documents (index vide au depart)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Recherches",
+      "item": [
+        {
+          "name": "Recherche par numero fiscal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/documents/recherche/numero-fiscal?numeroFiscal=1000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "documents",
+                "recherche",
+                "numero-fiscal"
+              ],
+              "query": [
+                {
+                  "key": "numeroFiscal",
+                  "value": "1000000000001"
+                }
+              ]
+            },
+            "description": "Exercice 3 (TODO 3.1 et 3.3). Attendu : 200, 2 documents."
+          }
+        },
+        {
+          "name": "Recherche par montant superieur a 4500",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/documents/recherche/montant?min=4500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "documents",
+                "recherche",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "min",
+                  "value": "4500"
+                }
+              ]
+            },
+            "description": "Exercice 3 (TODO 3.1 et 3.3). Attendu : 200, 1 document (montant 6000)."
+          }
+        },
+        {
+          "name": "Requete personnalisee (@Query)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/documents/query?min=4500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "documents",
+                "query"
+              ],
+              "query": [
+                {
+                  "key": "min",
+                  "value": "4500"
+                }
+              ]
+            },
+            "description": "Exercice 3 (TODO 3.2 et 3.3). Attendu : 200, meme resultat que la methode derivee (1 document)."
+          }
+        }
+      ]
+    }
+  ]
+}
