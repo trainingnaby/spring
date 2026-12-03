@@ -67,3 +67,29 @@ mvn spring-boot:run
 
 **Question** : quelle différence entre JPQL et SQL natif (noms utilisés) ?
 
+## Exercice 4 — Pagination, tri et projection
+
+### Partie A — Pagination et tri
+
+**Classe** : `DuplicataService.findAllByPaging` (le `Pageable` est déjà construit).
+
+- **TODO 4.1** Appeler `duplicataRepository.findAll(pageable)`.
+- Postman, dossier *04* : page 0 puis page 1 avec `size=5&sort=montant,desc`.
+
+**Résultat attendu** : 5 éléments par page triés par montant décroissant (page 0 : 15000, 14100, 13200, 12500, 11000), `totalElements` = 30, `totalPages` = 6.
+
+### Partie B — Projection par interface
+
+**Classes** : `AppUserProjection`, `AppUserRepository`, `UserService`.
+
+- **TODO 4.2** Déclarer dans `AppUserProjection` les getters `getNumeroFiscal()` et `getUsername()`.
+- **TODO 4.3** Ajouter dans `AppUserRepository` : `List<AppUserProjection> findAllProjectedBy();`
+- **TODO 4.4** L'appeler dans `UserService.findAllProjections()`.
+- Postman : « Projection des utilisateurs », puis la consultation normale. Observer le SQL dans la console.
+
+**Résultat attendu** : 5 utilisateurs avec seulement `numeroFiscal` et `username` ; la consultation normale expose plus de champs et jamais le mot de passe.
+
+**Questions**
+1. Quelle différence entre une `Page` et une simple `List` dans la réponse ?
+2. Quelles colonnes le SQL de la projection sélectionne-t-il ?
+
