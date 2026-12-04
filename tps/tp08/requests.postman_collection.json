@@ -1,0 +1,407 @@
+{
+  "info": {
+    "name": "TP08 - Spring WebFlux et R2DBC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variable : baseUrl = http://localhost:8081. Le dossier 04 s'utilise apres redemarrage avec le profil secure."
+  },
+  "item": [
+    {
+      "name": "01 - Mono et Flux",
+      "item": [
+        {
+          "name": "Mono",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Exercice 1.1. Attendu : 200, Bonjour WebFlux.",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/mono",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "mono"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Flux",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Exercice 1.2. Attendu : 200, [{\"nom\":\"Alice\"},{\"nom\":\"Bob\"},{\"nom\":\"Emma\"}].",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/flux",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "flux"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Spring Data R2DBC",
+      "item": [
+        {
+          "name": "Tous les duplicatas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Exercice 2.2. Attendu : 200, six duplicatas.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Un duplicata (1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : 200, duplicata 1.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Un duplicata inexistant (999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : 404.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recherche montant superieur a 4500",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Exercice 2.4. Attendu : 200, trois duplicatas (6000, 8000, 9500), sans ordre impose.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/recherche?montant=4500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "4500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer un duplicata",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Attendu : 201 et un identifiant genere. Les donnees sont en memoire : elles disparaissent au redemarrage.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroFiscal\": \"1000000000005\",\n  \"montant\": 3500,\n  \"annee\": 2024\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Streaming",
+      "item": [
+        {
+          "name": "Flux SSE (un duplicata par seconde)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "description": "Exercice 3. Attendu : 200 text/event-stream, six evenements recus progressivement (environ 6 secondes). Si Postman n'affiche rien avant la fin, utiliser : curl -N http://localhost:8081/api/duplicatas/stream",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/stream",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "stream"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Securite reactive (profil secure)",
+      "item": [
+        {
+          "name": "Demo sans authentification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Demonstration formateur, apres redemarrage avec le profil secure. Attendu : 200 (route ouverte).",
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/mono",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "mono"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Duplicatas sans authentification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Profil secure. Attendu : 401.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Duplicatas avec HTTP Basic alice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Profil secure. Authentification Basic native de Postman (alice / alice123). Attendu : 200.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "alice123",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    }
+  ]
+}
