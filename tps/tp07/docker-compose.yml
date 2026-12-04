@@ -1,0 +1,19 @@
+# Keycloak pour le TP07 (formation locale uniquement : mode start-dev, HTTP, sans base externe).
+# Demarrage : docker compose up -d      Console : http://localhost:8180/admin  (admin / admin123)
+# Pret quand : curl -s -o /dev/null -w "%{http_code}" http://localhost:8180/realms/formation/.well-known/openid-configuration  -> 200
+# Arret et remise a zero : docker compose down
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    container_name: duplicata_keycloak_container
+    command: start-dev --import-realm
+    environment:
+      # compte administrateur pedagogique (ne jamais reprendre ces valeurs ailleurs)
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin123
+      # emetteur (iss) stable : http://localhost:8180/realms/formation
+      - KC_HOSTNAME=http://localhost:8180
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro

@@ -1,0 +1,372 @@
+{
+  "info": {
+    "name": "TP07 - Keycloak et OIDC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : baseUrl, keycloakUrl, realm, duplicataId. OAuth2 Authorization Code + PKCE (client public duplicata-postman, callback https://oauth.pstmn.io/v1/callback ; ne pas cocher « Authorize using browser »). Comptes : alice/alice123 (USER), emma/emma123 (ADMIN). Aucun token n'est enregistre dans ce fichier."
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "grant_type",
+        "value": "authorization_code_with_pkce",
+        "type": "string"
+      },
+      {
+        "key": "tokenName",
+        "value": "alice",
+        "type": "string"
+      },
+      {
+        "key": "challengeAlgorithm",
+        "value": "S256",
+        "type": "string"
+      },
+      {
+        "key": "redirect_uri",
+        "value": "https://oauth.pstmn.io/v1/callback",
+        "type": "string"
+      },
+      {
+        "key": "authUrl",
+        "value": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/auth",
+        "type": "string"
+      },
+      {
+        "key": "accessTokenUrl",
+        "value": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "duplicata-postman",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "openid",
+        "type": "string"
+      },
+      {
+        "key": "client_authentication",
+        "value": "body",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      },
+      {
+        "key": "useBrowser",
+        "value": false,
+        "type": "boolean"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "http://localhost:8180"
+    },
+    {
+      "key": "realm",
+      "value": "formation"
+    },
+    {
+      "key": "duplicataId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Demonstration Keycloak",
+      "item": [
+        {
+          "name": "Metadonnees OpenID Connect",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Demonstration formateur. Attendu : 200 ; observer issuer, authorization_endpoint, token_endpoint, jwks_uri.",
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/{{realm}}/.well-known/openid-configuration",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "realms",
+                "{{realm}}",
+                ".well-known",
+                "openid-configuration"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cles publiques (JWKS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Demonstration formateur. Attendu : 200 ; cles publiques RS256 (kid) servant a verifier la signature des JWT. La cle privee ne quitte jamais Keycloak.",
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/certs",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "realms",
+                "{{realm}}",
+                "protocol",
+                "openid-connect",
+                "certs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - TP Resource Server",
+      "item": [
+        {
+          "name": "1. Consultation sans token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Apres le TODO 1. Attendu : 401.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Consultation avec alice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendu : 200, 30 duplicatas. Token d'alice, obtenu une seule fois pour les deux requetes d'alice : ouvrir la collection, onglet Authorization, Get New Access Token (connexion alice / alice123), Use Token. Valide 5 minutes. Memorise l'id du premier duplicata dans duplicataId et affiche header et payload du JWT dans la console Postman.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"duplicataId\", pm.response.json()[0].id); }",
+                  "// Demonstration : affiche le header et le payload du JWT dans la console Postman (View > Show Postman Console).",
+                  "// Decodage local uniquement : le token n'est envoye nulle part et sa signature n'est pas verifiee ici.",
+                  "try {",
+                  "  const jwt = (pm.request.headers.get(\"Authorization\") || \"\").replace(\"Bearer \", \"\").split(\".\");",
+                  "  const dec = p => JSON.parse(atob(p.replace(/-/g, \"+\").replace(/_/g, \"/\").padEnd(Math.ceil(p.length / 4) * 4, \"=\")));",
+                  "  if (jwt.length === 3) {",
+                  "    console.log(\"JWT header\", JSON.stringify(dec(jwt[0]), null, 2));",
+                  "    console.log(\"JWT payload\", JSON.stringify(dec(jwt[1]), null, 2));",
+                  "  }",
+                  "} catch (e) { console.log(\"Decodage impossible : \" + e.message); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Modification avec alice",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "description": "Meme token qu'alice (herite de la collection). Attendu : 403 (role USER, modification reservee a ADMIN).",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}/montant?montant=1500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1500"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Modification avec emma",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "description": "Attendu : 200, montant 1500. Token d'emma : onglet Authorization de cette requete, Get New Access Token ; si Keycloak propose encore alice (session SSO), cliquer Clear cookies dans la fenetre de connexion Postman, puis se connecter en emma / emma123.",
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicata/{{duplicataId}}/montant?montant=1500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicata",
+                "{{duplicataId}}",
+                "montant"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1500"
+                }
+              ]
+            },
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code_with_pkce",
+                  "type": "string"
+                },
+                {
+                  "key": "tokenName",
+                  "value": "emma",
+                  "type": "string"
+                },
+                {
+                  "key": "challengeAlgorithm",
+                  "value": "S256",
+                  "type": "string"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "https://oauth.pstmn.io/v1/callback",
+                  "type": "string"
+                },
+                {
+                  "key": "authUrl",
+                  "value": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/auth",
+                  "type": "string"
+                },
+                {
+                  "key": "accessTokenUrl",
+                  "value": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+                  "type": "string"
+                },
+                {
+                  "key": "clientId",
+                  "value": "duplicata-postman",
+                  "type": "string"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid",
+                  "type": "string"
+                },
+                {
+                  "key": "client_authentication",
+                  "value": "body",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                },
+                {
+                  "key": "useBrowser",
+                  "value": false,
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
