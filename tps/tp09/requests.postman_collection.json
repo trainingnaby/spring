@@ -1,0 +1,706 @@
+{
+  "info": {
+    "name": "TP09 - Spring Batch",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : baseUrl, runId, executionId (renseigné par les lancements), exportExecutionId (exécution de l'export)."
+  },
+  "item": [
+    {
+      "name": "01 - TP Export SQL vers fichier",
+      "item": [
+        {
+          "name": "1. Consulter les premiers duplicatas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Données chargées dans H2 au démarrage. Attendu : 10 duplicatas, premier : Maurene, 6834, 2018."
+          }
+        },
+        {
+          "name": "2. Nombre total de duplicatas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "count"
+              ]
+            },
+            "description": "Attendu : {\"count\":1000}."
+          }
+        },
+        {
+          "name": "3. Nombre de duplicatas à exporter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/duplicatas/count?montantMin=4500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "duplicatas",
+                "count"
+              ],
+              "query": [
+                {
+                  "key": "montantMin",
+                  "value": "4500"
+                }
+              ]
+            },
+            "description": "Attendu : {\"count\":552}. Le fichier exporté doit contenir autant de lignes."
+          }
+        },
+        {
+          "name": "4. Lancer exportJob",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "const b = pm.response.json();",
+                  "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }",
+                  "if (b.executionId) { pm.collectionVariables.set(\"exportExecutionId\", b.executionId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/batch/export?runId={{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "batch",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "runId",
+                  "value": "{{runId}}"
+                }
+              ]
+            },
+            "description": "Après les TODO 1 à 4 : COMPLETED, exportStep readCount 552, writeCount 552. Écrit output/duplicatas-export.txt. Si le job a déjà été lancé avec ce runId avant la fin du TP : changer la variable runId (ex. 2)."
+          }
+        },
+        {
+          "name": "5. Statistiques de l'exécution",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/batch/executions/{{executionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "batch",
+                "executions",
+                "{{executionId}}"
+              ]
+            },
+            "description": "À lancer après la requête 4 : status, readCount, writeCount, commitCount (6 pour 552 éléments en chunks de 100)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Démonstrations formateur",
+      "item": [
+        {
+          "name": "01 - Tasklet et séquentiel",
+          "item": [
+            {
+              "name": "Lancer sequentialDemoJob",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/demo/sequential?runId={{$timestamp}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "demo",
+                    "sequential"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{$timestamp}}"
+                    }
+                  ]
+                },
+                "description": "Logs : [D1] Préparation, Traitement, Finalisation. Réponse : 3 steps COMPLETED."
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Conditionnel",
+          "item": [
+            {
+              "name": "Chemin nominal (resultat=OK)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/demo/conditional?runId={{$timestamp}}&resultat=OK",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "demo",
+                    "conditional"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{$timestamp}}"
+                    },
+                    {
+                      "key": "resultat",
+                      "value": "OK"
+                    }
+                  ]
+                },
+                "description": "Logs : [D2] Chemin NOMINAL. Steps : verificationStep, traitementNominalStep."
+              }
+            },
+            {
+              "name": "Chemin alternatif (resultat=KO)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/demo/conditional?runId={{$timestamp}}&resultat=KO",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "demo",
+                    "conditional"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{$timestamp}}"
+                    },
+                    {
+                      "key": "resultat",
+                      "value": "KO"
+                    }
+                  ]
+                },
+                "description": "Logs : [D2] Chemin ALTERNATIF. verificationStep a l'exitCode KO alors que son status reste COMPLETED (ExitStatus et BatchStatus)."
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Parallèle",
+          "item": [
+            {
+              "name": "Lancer parallelDemoJob",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/demo/parallel?runId={{$timestamp}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "demo",
+                    "parallel"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{$timestamp}}"
+                    }
+                  ]
+                },
+                "description": "Logs : [D3] stepA et stepB débutent presque en même temps (threads flow-1 et flow-2) et finissent environ 2 secondes plus tard. La réponse revient après environ 2 secondes."
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Retry",
+          "item": [
+            {
+              "name": "Lancer retryDemoJob",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/demo/retry?runId={{$timestamp}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "demo",
+                    "retry"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{$timestamp}}"
+                    }
+                  ]
+                },
+                "description": "Logs : [D4] Erreur temporaire simulée sur l'élément 3, Nouvelle tentative, Traitement réussi. Réponse : COMPLETED, readCount 5, writeCount 5, rollbackCount 1."
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Arrêt et redémarrage",
+          "item": [
+            {
+              "name": "1. Lancer stopRestartDemoJob (asynchrone)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/demo/start?runId={{$timestamp}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "demo",
+                    "start"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{$timestamp}}"
+                    }
+                  ]
+                },
+                "description": "Réponse immédiate : STARTING. Le job lit 30 duplicatas par chunks de 5 et dure environ 18 secondes (logs [D5]). Enregistre executionId. Enchaîner vite avec la requête 3."
+              }
+            },
+            {
+              "name": "2. Consulter l'état",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/executions/{{executionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "executions",
+                    "{{executionId}}"
+                  ]
+                },
+                "description": "STARTED, avec readCount qui augmente de 5 en 5."
+              }
+            },
+            {
+              "name": "3. Demander l'arrêt",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/executions/{{executionId}}/stop",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "executions",
+                    "{{executionId}}",
+                    "stop"
+                  ]
+                },
+                "description": "STOPPING : arrêt coopératif, effectif à la fin du chunk en cours."
+              }
+            },
+            {
+              "name": "4. Vérifier STOPPED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/executions/{{executionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "executions",
+                    "{{executionId}}"
+                  ]
+                },
+                "description": "STOPPED après quelques secondes (relancer la requête si STOPPING). readCount multiple de 5."
+              }
+            },
+            {
+              "name": "5. Redémarrer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                      "const b = pm.response.json();",
+                      "if (b.executionId) { pm.collectionVariables.set(\"executionId\", b.executionId); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/executions/{{executionId}}/restart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "executions",
+                    "{{executionId}}",
+                    "restart"
+                  ]
+                },
+                "description": "Nouvelle JobExecution (nouvel executionId, enregistré) pour la même JobInstance (même instanceId). À lancer seulement quand le statut est STOPPED."
+              }
+            },
+            {
+              "name": "6. Consulter la nouvelle exécution",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/executions/{{executionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "executions",
+                    "{{executionId}}"
+                  ]
+                },
+                "description": "COMPLETED. readCount = éléments restants (30 moins ceux déjà validés) : les logs [D5] reprennent à l'id suivant, sans retraiter les chunks déjà validés."
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - JobInstance et métadonnées",
+          "item": [
+            {
+              "name": "Statistiques de l'export",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/executions/{{exportExecutionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "executions",
+                    "{{exportExecutionId}}"
+                  ]
+                },
+                "description": "Après la requête 4 du TP : jobName, instanceId, executionId, status, exitCode, startTime, endTime, steps avec readCount, writeCount, filterCount, commitCount, rollbackCount, skipCount."
+              }
+            },
+            {
+              "name": "Relancer exportJob avec le même runId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Statut 409\", function () { pm.response.to.have.status(409); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/batch/export?runId={{runId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "batch",
+                    "export"
+                  ],
+                  "query": [
+                    {
+                      "key": "runId",
+                      "value": "{{runId}}"
+                    }
+                  ]
+                },
+                "description": "409 JobInstanceAlreadyCompleteException : une JobInstance terminée avec les mêmes paramètres identifiants ne se relance pas. Pour réexporter, utiliser un autre runId."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "runId",
+      "value": "1"
+    },
+    {
+      "key": "executionId",
+      "value": ""
+    },
+    {
+      "key": "exportExecutionId",
+      "value": ""
+    }
+  ]
+}
